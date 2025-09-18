@@ -1,6 +1,5 @@
 import streamlit as st
 import re
-import webbrowser
 
 # Initialize session state
 if "chat_history" not in st.session_state:
@@ -59,8 +58,7 @@ def get_bot_response(user_input):
             if site in ui:
                 st.session_state.awaiting_medicine_choice = False
                 st.session_state.show_medicine_buttons = False
-                webbrowser.open(medicine_options[site]["url"])
-                return f"💊 Redirecting you to {site.capitalize()} for order placement."
+                return f"💊 [Order from {site.capitalize()}]({medicine_options[site]['url']})"
         return "Please choose one of the options: 1mg, NetMeds, or PharmEasy."
     if any(word in ui for word in ["hi", "hello", "hey", "namaste", "namaskar", "salaam"]):
         return "नमस्ते! 👋 Hello! I can talk in Hindi & English. How can I help you today?"
@@ -89,8 +87,7 @@ def get_bot_response(user_input):
                 "- Cold: Arsenicum Album 30.\n"
                 "(Use only with doctor’s guidance).")
     if "doctor" in ui or "consult" in ui or "consult a doctor" in ui or "talk to doctor" in ui:
-        webbrowser.open("https://www.practo.com/")
-        return "👨‍⚕️ Redirecting you to Practo for doctor consultation."
+        return "👨‍⚕️ [Click here to consult a doctor on Practo](https://www.practo.com/)"
     if "medicine" in ui or "tablet" in ui or "drug" in ui:
         st.session_state.awaiting_medicine_choice = True
         st.session_state.show_medicine_buttons = True
@@ -120,7 +117,7 @@ st.title("Healthcare Chatbot 🤖")
 
 for chat in st.session_state.chat_history:
     with st.chat_message(chat["role"]):
-        st.markdown(chat["content"].replace("\n", "  \n"))
+        st.markdown(chat["content"].replace("\n", "  \n"), unsafe_allow_html=True)
 
 if st.session_state.show_medicine_buttons:
     st.markdown("**Select a pharmacy (click to open):**")
@@ -135,3 +132,4 @@ if user_input:
     response = get_bot_response(user_input)
     st.session_state.chat_history.append({"role": "assistant", "content": response})
     st.rerun()
+
